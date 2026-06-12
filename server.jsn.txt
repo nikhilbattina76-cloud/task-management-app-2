@@ -1,0 +1,37 @@
+const express = require("express");
+const mongoose = require("mongoose");
+const cors = require("cors");
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+app.use(express.static("public"));
+
+mongoose.connect("mongodb://127.0.0.1:27017/taskmanager");
+
+const Task = mongoose.model(
+  "Task",
+  new mongoose.Schema({
+    title: String,
+    status: { type: String, default: "Pending" }
+  })
+);
+
+app.get("/api/tasks", async (req, res) => {
+  res.json(await Task.find());
+});
+
+app.post("/api/tasks", async (req, res) => {
+  const task = await new Task(req.body).save();
+  res.json(task);
+});
+
+app.delete("/api/tasks/:id", async (req, res) => {
+  await Task.findByIdAndDelete(req.params.id);
+  res.json({ message: "Deleted" });
+});
+
+app.listen(3000, () => {
+  console.log("Server running on port 3000");
+});
